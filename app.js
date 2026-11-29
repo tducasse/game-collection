@@ -488,7 +488,7 @@
     // Only the title is a link: the card holds chips and scores you may want to
     // select or tap without navigating.
     return `<article class="card">
-      <h2 class="title"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(g.name)}<span class="ext" aria-hidden="true">\u2197</span><span class="sr-only"> - search MobyGames for this game (opens in a new tab)</span></a></h2>
+      <h2 class="title"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(g.name)}<span class="sr-only"> - search MobyGames for this game (opens in a new tab)</span></a></h2>
 
       <div class="row split">
         <div class="stores">${stores}</div>
@@ -554,7 +554,6 @@
     $('#count').textContent = state.list.length === total
       ? plural(state.list.length, 'game', 'games')
       : `${fmt(state.list.length)} of ${fmt(total)} games`;
-    $('#export').disabled = state.list.length === 0;
 
     const filtering = !!(state.qRaw || state.stores.size || state.genre ||
       state.access !== 'all' || state.gfn !== 'all');
@@ -684,28 +683,6 @@
       state.q = normalize(state.qRaw);
       clearTimeout(bind._t);
       bind._t = setTimeout(() => { render(); if (window.scrollY > 0) window.scrollTo(0, 0); }, 90);
-    });
-
-    // Copy the names of everything currently listed (all filters applied, in the
-    // current sort order) - the whole list, not just the cards rendered so far.
-    const exportBtn = $('#export');
-    exportBtn.addEventListener('click', async () => {
-      const text = state.list.map(g => g.name).join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        // older browsers / non-secure contexts
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      }
-      exportBtn.textContent = `Copied ${fmt(state.list.length)}`;
-      clearTimeout(exportBtn._t);
-      exportBtn._t = setTimeout(() => { exportBtn.textContent = 'Copy list'; }, 1500);
     });
 
     document.querySelector('.segments').addEventListener('click', e => {
